@@ -9,7 +9,7 @@ PAIRED = dict(pair=.5); K = 2                                                   
 SETTING = {"1": (5000, 1, .005, 960, 8, 0, OLD), "smalllab": (5900, 1, .005, 960, 8, 2000, NEW), "newtool": (5100, 1, .005, 960, 6, 8000, NEW), "oldtool": (5200, 1, .005, 960, 6, 8000, OLD), "none": (5300, 0, .005, 960, 6, 0, OLD), "much": (5400, 2, .005, 960, 6, 0, OLD), "exact": (5500, 1, 0, 960, 6, 0, OLD), "sloppy": (5600, 1, .010, 960, 6, 0, OLD), "few": (5700, 1, .005, 240, 6, 0, OLD), "many": (5800, 1, .005, 3840, 4, 0, OLD),
            "P1": (3800, 1, .005, 960, 2, 0, OLD), "Pnewtool": (3900, 1, .005, 960, 2, 8000, NEW), "Psmalllab": (4000, 1, .005, 960, 2, 2000, NEW)}
 TEST = {"1": (800, 800), "smalllab": (800, 800), "P1": (400, 600), "Pnewtool": (300, 300), "Psmalllab": (300, 300)}                 # test starts with varied pushes, and with usual pushes. All others: 400 and 400
-HARD = ("smalllab", "newtool", "oldtool", "none", "much", "exact", "sloppy", "few", "many"); MAIN = "same start"; RIVAL = "new start"; RULE = "rule of thumb, no recordings"
+HARD = ("smalllab", "newtool", "oldtool", "none", "much", "exact", "sloppy", "few", "many"); MAIN = "same start"; RIVAL = "new start"; RULE = "rule of thumb, no recordings"; NOTHING = "doing nothing: the released model"; DOUBLE, FOUR = "new start, twice as many", "new start, four times as many"
 def git(*a):
     r = subprocess.run(["git", "-C", HERE, *a], capture_output=True, text=True)
     if r.returncode: sys.exit(f"git gave no answer: {r.stderr.strip()}")
@@ -38,11 +38,11 @@ def plan(q):
         for d in range(d_):
             for e in EYES: J.append(dict(eye=e, draw=d, arm=name, set=set_ and n(set_), N=N, K=k, at=(e - 1) * (draws if main else d_) + d, how=how, base=more.get("base", base), tests=[n("test"), n("usualtest")], **({"first": dict(set=n("simnew"), N=3840, at=d)} if more.get("first") else {})))
     a, b = TEST.get(q, (400, 400)); make("test", "test", a, 8, 0, 0); make("usualtest", "test", b, 1, 1, 0); make("new", "vary", max(size, 2 * N * few * len(EYES) if one else 0) , 1, 2); make("same2", "same", size // 2, 2, 3); arm(RIVAL, "new", N, 1, {}, draws, True); arm(MAIN, "same2", N, 2, PAIRED, draws, True)
-    if base: arm("doing nothing: the released model", None, 0, 1, dict(nothing=1), 1); arm("only more training on the old recordings", None, 0, 1, {}, 1); arm("new start, twice as many", "new", 2 * N, 1, {}, draws // 2)
+    if base: arm("doing nothing: the released model", None, 0, 1, dict(nothing=1), 1); arm("only more training on the old recordings", None, 0, 1, {}, 1); arm(DOUBLE, "new", 2 * N, 1, {}, draws // 2); q.startswith("P") or arm(FOUR, "new", 4 * N, 1, dict(steps=1600), 2 if q == "smalllab" else 1)
     if one or new: make("usual", "usual", N * few * len(EYES), 1, 4); make("play4", "play", N * few * len(EYES) // 4, 4, 5); arm("usual pushes", "usual", N, 1); arm("same object, not put back", "play4", N, 4, PAIRED)
     if one:
         arm("doing nothing: the released model", None, 0, 1, dict(nothing=1), 1, base=8000); make("sim2", "sim", N * few * len(EYES) // 2, 2, 6); make("simnew", "sim", 3840 * few, 1, 7); arm("new start, other training", "new", N, 1, dict(guess=.3), few, True); arm("simulated same start", "sim2", N, 2, PAIRED)
-        arm("engineer: 3,840 simulated first, then new start", "new", N, 1, {}, few, True, first=True); arm("new start, half as many", "new", N // 2, 1); arm("new start, twice as many", "new", 2 * N, 1); arm("2 per start, ordinary training", "same2", N, 2, {}, few, True)
+        arm("engineer: 3,840 simulated first, then new start", "new", N, 1, {}, few, True, first=True); arm("new start, half as many", "new", N // 2, 1); arm(DOUBLE, "new", 2 * N, 1); arm("2 per start, ordinary training", "same2", N, 2, {}, few, True)
         for k in (4, 8): make(f"same{k}", "same", N * few * len(EYES) // k, k, 6 + k); arm(f"{k} per start, ordinary training", f"same{k}", N, k); arm(f"{k} per start, paired", f"same{k}", N, k, PAIRED)
     return S, J
 def make(q):
@@ -81,13 +81,12 @@ MORE, LESS, WORSE = .02, .05, .05                                               
 FREE = "better than new start, but not than a way without new recordings"
 def choosing(o, free=()):
     """o: same start against another way. free: same start against the ways that need no new recording."""
-    x, by = o["order"], o["order by eye"]; return ("better" if all(f["order"][1] > 0 for f in free) else FREE) if x[0] >= MORE and x[1] > 0 and min(by) > 0 else "worse" if x[2] < 0 else "not better" if x[2] < MORE else "too close to say"
+    x, by = o["order"], o["order by eye"]; return (FREE if any(f["order"][1] <= 0 for f in free) else "better" if x[0] >= MORE and min(by) > 0 else "a little better") if x[1] > 0 else "worse" if x[2] < 0 else "not better" if x[2] < MORE else "too close to say"
 def differences(o, free):
     x, by = o["diff"], o["diff by eye"]; return (FREE if any(f["diff"][2] >= 0 for f in free) else "better" if x[0] <= -LESS and max(by) < 0 and o["second"][1] > 0 else "a little better") if x[2] < 0 else "worse" if x[1] > 0 else "not better" if x[1] > -LESS else "too close to say"
-NOTHING = "doing nothing: the released model"; DOUBLE = "new start, twice as many"
 def answers(r, base=False):
-    a = lambda b: r["arms"][b]["same start against it"]; n = a(RIVAL); free = [a(RULE)] + [a(NOTHING)] * base; e = n["usual end"]; skip = (RIVAL, MAIN, RULE)
-    return {"choosing": choosing(n, free), "differences": differences(n, free), "elsewhere": "at most 5% worse" if e[2] <= WORSE else "worse" if e[1] > 0 else "not shown", "choosing, against the other ways": {b: choosing(a(b)) for b in r["arms"] if b not in skip and "per start" not in b and "as many" not in b}, "gain in differences": n["diff"]} | ({"twice as many against new start": {k: r["arms"][DOUBLE]["against new start"][k] for k in SCORES[:3]}} if DOUBLE in r["arms"] else {})
+    a = lambda b: r["arms"][b]["same start against it"]; n = a(RIVAL); free = [a(RULE)] + ([a(NOTHING)] if base else []); e = n["usual end"]; skip = (RIVAL, MAIN, RULE)
+    return {"choosing": choosing(n, free), "differences": differences(n, free), "elsewhere": "at most 5% worse" if e[2] <= WORSE else "worse" if e[1] > 0 else "not shown", "choosing, against the other ways": {b: choosing(a(b)) for b in r["arms"] if b not in skip and "per start" not in b and "as many" not in b}, "gain in differences": n["diff"]} | {n.split(", ")[1] + " against new start": {k: r["arms"][n]["against new start"][k] for k in SCORES[:3]} for n in (DOUBLE, FOUR) if n in r["arms"]}
 def hidden(much, none):
     """Does same start gain more when more is hidden? On the error in differences: its gain with much hidden minus its gain with nothing hidden. The two settings share nothing, so the squares of the half widths add up."""
     x = none[0] - much[0]; h = float(np.hypot(none[2] - none[1], much[2] - much[1]) / 2); return dict(more_gain=[x, x - h, x + h], answer="yes" if x - h > 0 else "no, the other way round" if x + h < 0 else "too close to say")
@@ -96,7 +95,7 @@ def verdict(R):
     """R: round -> answers."""
     one, real = R["1"], R["smalllab"]; good = [q for q in HARD if R[q]["choosing"] == "better"]; gain = lambda x: "better" in (x["choosing"], x["differences"])
     holds = one["choosing"] == one["differences"] == "better" and one["elsewhere"] == "at most 5% worse" and all(one["choosing, against the other ways"][w] == "better" for w in WAYS) and "smalllab" in good and len(good) >= 4
-    fails = not gain(one) and not gain(real) and len(good) <= 1 and all(x["choosing"] in ("not better", "worse") for x in (one, real)); return dict(verdict="holds" if holds else "fails" if fails else "mixed", round_1=one, small_lab=real, because_of_what_is_hidden=hidden(R["much"]["gain in differences"], R["none"]["gain in differences"]), **{k: {q: R[q][k] for q in HARD} for k in ("choosing", "differences", "elsewhere")})
+    fails = not gain(one) and not gain(real) and len(good) <= 1 and all(x["choosing"] in ("not better", "worse") for x in (one, real)) and real["four times as many against new start"]["order"][1] > 0; return dict(verdict="holds" if holds else "fails" if fails else "mixed", round_1=one, small_lab=real, because_of_what_is_hidden=hidden(R["much"]["gain in differences"], R["none"]["gain in differences"]), **{k: {q: R[q][k] for q in HARD} for k in ("choosing", "differences", "elsewhere")})
 if __name__ == "__main__":
     c = sys.argv[1]
     if c == "make": make(sys.argv[2])

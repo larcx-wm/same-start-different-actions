@@ -4,9 +4,9 @@ Does putting a scene back and trying a second action teach a robot's world model
 
 | | |
 |---|---|
-| Status | Plan being checked. Practice runs are done. The test itself has not been run |
+| Status | Plan frozen. The test is running |
 | Has anyone done it? | Nearly |
-| Score after checking | 2 out of 5 |
+| How promising it looked before the test | 2 out of 5 |
 | How it is tested | In simulation: a paddle pushes objects. Plus real robot runs of another lab |
 
 - [PLAN.md](PLAN.md): the idea and the test

@@ -1,6 +1,6 @@
 # Same start, different actions
 
-DRAFT. Not frozen yet.
+Frozen: 2026-12-31 23:13 (UTC). No test recording existed before this line.
 
 ## The question
 
@@ -47,14 +47,14 @@ You can afford a fixed number of recordings of a robot doing something. Which wa
 
 ## Round 1: the plain question
 
-A new forecaster learns **from nothing**, only from 960 new recordings. So what it knows comes from them.
+A new forecaster starts empty and learns **only from 960 new recordings**. So all it knows about pushes comes from them. Only the eye has learned before.
 
 | Way | The 960 recordings | Training |
 |---|---|---|
 | **Same start** (the idea) | 480 starts, 2 varied pushes each | with a **paired loss:** half of what training corrects is how far apart the two pushes end. Mistakes that both forecasts share don't count there |
 | **New start** (the main rival) | 960 starts, 1 varied push each | ordinary |
 
-Both are done 24 times: 3 eyes, and for each eye 8 separate sets of recordings. All ways get the same number of training steps.
+Both are done 24 times: 3 eyes, and for each eye 8 separate sets of recordings. All ways get the same number of training steps. Only the engineer gets more.
 
 **The other ways** (12 times each):
 - **Usual pushes:** 960 starts with the robot's usual push.
@@ -64,7 +64,7 @@ Both are done 24 times: 3 eyes, and for each eye 8 separate sets of recordings. 
 
 **Doing nothing, and the best a good engineer could do:**
 - **A rule of thumb without any recording:** the object ends as far along the push as the paddle still moves after touching it. When it touches follows from the object's size and turn, which the robot knows.
-- **The released forecaster:** a forecaster that learned from the 8,000 old recordings and gets no new ones. That is why three settings of round 2a go on from a trained forecaster.
+- **The released forecaster:** a forecaster that learned from the 8,000 old recordings and gets no new ones. In practice it was better at choosing than every way that learns from the 960 recordings. That is why three settings of round 2a go on from a trained forecaster.
 - **An engineer** with free simulated recordings first (3,840), then the 960 new-start ones. And the hand-made simulator on its own.
 - **New start with half and with twice as many recordings.** That shows what a gain is worth.
 - **Other splits:** 2, 4 or 8 pushes per start, with and without the paired loss.
@@ -76,7 +76,7 @@ Each comparison between same start and new start gets one of these answers, chec
 | | Choosing | Differences |
 |---|---|---|
 | **Better** | at least 2 points more pairs right, the interval above zero, all three eyes the same way | at least 5% less error, the interval below zero, all three eyes the same way, and clearly better at the second try |
-| **A little better** | | less error with the interval below zero, but another condition is missing |
+| **A little better** | the interval above zero, but another condition is missing | the interval below zero, but another condition is missing |
 | **Worse** | the interval below zero | the interval above zero |
 | **Not better** | the interval ends below 2 points | the interval leaves no room for 5% |
 | **Too close to say** | anything else | anything else |
@@ -85,7 +85,7 @@ Each comparison between same start and new start gets one of these answers, chec
 
 **Elsewhere:** "at most 5% worse" if the interval ends below 5% more error, "worse" if it is clearly worse, else "not shown". If the interval is above zero, RESULTS.md says so in any case.
 
-The "choosing" answer is also given for same start against each other way.
+The "choosing" answer is also given for same start against each other way. There the rule of thumb is not asked for.
 
 ## Round 2: harder and more realistic
 
@@ -95,7 +95,7 @@ The "choosing" answer is also given for same start against each other way.
 
 | Setting | What changes against round 1 |
 |---|---|
-| **Small lab** (the realistic one) | The lab has 2,000 old recordings of usual pushes and a forecaster trained on them. Then the robot gets a paddle less than half as wide, which the forecaster has never seen |
+| **Small lab** (the realistic one) | The lab has 2,000 old recordings of usual pushes and a forecaster trained on them. The eye is still the released one, from 8,000. Then the robot gets a paddle less than half as wide, which no part of the model has ever seen |
 | **Big library, new tool** | The same new paddle, but the lab has 8,000 old recordings |
 | **Big library, old tool** | 8,000 old recordings, and the job they come from |
 | Nothing hidden | Every object has the same friction, the same material and no load |
@@ -107,7 +107,10 @@ The "choosing" answer is also given for same start against each other way.
 
 Same start and new start are compared again in each one, with new recordings and new test starts (3 eyes x 8 sets in the small lab, 3 x 6 in the others, 3 x 4 with many recordings). The first two settings also get usual pushes and the same object, not put back (3 x 4). The first three also get:
 - the trained forecaster as it is (doing nothing), and the same one trained longer on the old recordings
-- new start with twice as many recordings (3 x 4 in the small lab, else 3 x 3). **If even that is not clearly better at choosing, RESULTS.md says "no room to tell" next to the answer.**
+- new start with twice as many recordings (3 x 4 in the small lab, else 3 x 3). That shows what a gain is worth.
+- new start with four times as many (3 x 2 in the small lab, else 3 x 1). **If even that is not clearly better at choosing, there is no room for a gain, and RESULTS.md says "no room to tell" next to the answer.**
+
+**In four settings "better" at choosing is practically out of reach.** With few recordings and with much hidden, same start was 17 and 8 points below the rule of thumb in practice. With a big library, new recordings hardly matter. These four are there to show what happens. So "4 of the 9 settings" in the verdict really means 4 of the other 5.
 
 **Is it because of what is hidden?** The old theory says: no gain when nothing is hidden, and the most when much is hidden. Measured on the error in differences: the gain of same start with much hidden, minus its gain with nothing hidden. "Yes" or "no, the other way round" only if the interval is clear of zero, else "too close to say".
 
@@ -118,9 +121,9 @@ The [Mulligan evaluation runs](https://huggingface.co/datasets/mulligan/real-mar
 - **The question:** two runs from the same start, one succeeds and one doesn't. Which one? The model sees where things lie and the first 7 seconds of the motion. Runs that end earlier are left out.
 - **The two ways:** a simple formula that adds up these facts with learned weights. It learns from 160 runs. Same start: 80 starts with two runs each, with the paired loss. New start: 160 starts with one run each, with the same share of each robot program. It is tested on starts that neither has seen.
 - **The recordings:** parts 00 and 01 were for practice. Parts 02 to 05 are the test: 692 marker runs from 250 starts and 883 nut runs from 299 starts.
-- **The answers:** "agrees" at 2 points or more with the interval above zero, "disagrees" if the interval ends below 2 points, else "too weak to say". Also "too weak to say" if neither way gets 55% of the pairs right. The answer for both tasks together is the main one.
+- **The answers:** "agrees with the idea" at 2 points or more with the interval above zero, "disagrees with the idea" if the interval ends below 2 points, else "too weak to say". Also "too weak to say" if neither way gets 55% of the pairs right. The answer for both tasks together is the main one.
 
-**Why it decides nothing:** in 48 rehearsals on the nut task with made-up outcomes, the interval was about 5 points wide. So it can't see a gain of 2 points. 42 rehearsals ended with "too weak to say", 6 with "disagrees", none with "agrees".
+**Why it decides nothing:** in 48 rehearsals on the nut task with made-up outcomes, the interval was about 5 points wide. So it can't see a gain of 2 points. 42 rehearsals ended with "too weak to say", 6 with "disagrees with the idea", none with "agrees".
 
 **What was already seen:** while looking for data, an AI helper used the outcomes of all marker and nut runs. It counted how often two runs from one start end differently, and how well each program does. On 150 marker runs it also tried nearly our question: the first 8 seconds of motion picked the better run in 64% of pairs. Nobody has compared learning from same start with learning from new start.
 
@@ -128,10 +131,10 @@ The [Mulligan evaluation runs](https://huggingface.co/datasets/mulligan/real-mar
 
 One rule, applied by `code/round.py verdict`:
 - **Holds:** in round 1 same start is better at choosing and at differences, at most 5% worse elsewhere, and better at choosing than each of the four other ways. And it is better at choosing in at least 4 of the 9 settings, the small lab among them.
-- **Fails:** in round 1 and in the small lab the answer at choosing is "not better" or "worse", in neither is it better at differences, and it is better at choosing in at most one of the 9 settings.
+- **Fails:** in round 1 and in the small lab the answer at choosing is "not better" or "worse", in neither is it better at differences, and it is better at choosing in at most one of the 9 settings. Also, the small lab must have room: four times as many new-start recordings are clearly better there.
 - **Mixed:** anything else.
 
-"A little better" does not count as better.
+"A little better" does not count as better. But at choosing it also rules out "fails", because then there is a gain, only a small one.
 
 RESULTS.md opens with: how same start did against new start in round 1 and in the three settings with a trained forecaster, on all scores; the other settings; every way that did better than the idea; and what real robots say.
 
@@ -150,41 +153,44 @@ Same start against new start in practice:
 The second and third run from nothing used the same test starts. An earlier version of the world gave -2.3 points and 2% less error.
 
 So I expect:
-- **Choosing:** no gain from nothing. In the small lab perhaps a small one, below the pass mark.
+- **Choosing:** no gain in round 1. In the small lab perhaps a small one, below the pass mark.
 - **Differences:** a small gain, below the pass mark.
-- **Elsewhere:** a little worse.
-- **From nothing, more recordings beat better pairs.** Twice as many new-start recordings gave +6 points. In the small lab they gave only +0.9 [-0.5, +2.3], as much as same start.
-- **Round 1 is a low bar.** After 960 recordings from nothing, the model gets 76% of pairs right, no more than the rule of thumb. The released forecaster gets 88%.
+- **Elsewhere** (the robot's usual pushes): a little worse.
+- **In round 1, more recordings beat better pairs.** Twice as many new-start recordings gave +6 points. In the small lab twice as many gave only +0.9 [-0.5, +2.3], about as much as same start, and four times as many gave +3.1 [+1.3, +5.0]. So there the mark of 2 points asks for more than twice the recordings would give.
+- **In round 1 all models are still weak.** After 960 recordings they get 76% of pairs right at best, no more than the rule of thumb. The released forecaster gets 88%.
 - **The hand-made simulator without any recording was best of all** (91 to 94%). It has it easy, because it uses the same physics engine.
-- **Hidden things:** the theory may be wrong here. In early practice same start had 4.4% less error with nothing hidden, and 1.4% less with much hidden.
+- **Hidden things:** the theory may be wrong here, but that is only a hint. In early practice same start had 4.4% less error with nothing hidden and 1.4% less with much hidden, and the two intervals overlap.
 
-With these numbers I put the chance of "fails" at about 40% and of "mixed" at about 60%. "Mixed" would mostly mean that choosing is too close to say. "Holds" is nearly impossible: usual pushes got worse, and simulated same start did at least as well as the idea.
+With these numbers I put the chance of "fails" at about 30% and of "mixed" at about 70%. "Holds" is nearly impossible: same start did worse on the usual pushes, and simulated same start did at least as well as the idea.
+
+The verdict can tell the cases apart ([chances.py](code/chances.py)). If there were no difference anywhere, "fails" would come out about 9 times in 10. With a gain of 4 points and 8% less error everywhere, the simulation part of "holds" would be met almost always.
 
 ## How this plan came about
 
 The parts that a reader should know before believing any result:
 - **The way the forecaster starts decides the answer, and I changed it.** At first every way went on from a forecaster that already knew the usual pushes. No way was better there. Then I let it learn from nothing, and same start looked a little better at differences. A checker found that I had dropped the first design without saying so, and that the released forecaster is better at choosing than every way that learns from the new recordings. So now both are in the test. The first design is now the setting "big library, old tool".
-- **The realistic setting was changed after practice.** At first it was the new tool with a big library. A checker showed that there even six times as many recordings gave only 1.1 points. So no idea could have won there. I looked for a lab where recordings do matter, using only new-start recordings: With 2,000 old recordings, 960 new ones gave 3 points more, and twice as many gave 5. With 500 old ones the model stayed below the rule of thumb, and with 1,000 hardly above it. Only after that choice did I practise same start there, once. So the small lab decides now, together with round 1. The big library still counts as one of the nine settings.
+- **The realistic setting was changed after practice.** At first it was the new tool with a big library. A checker showed that there even six times as many recordings gave only 1.1 points. So better recordings could hardly have won 2 points there. I looked for a lab where recordings do matter, using only new-start recordings. With 2,000 old recordings, 960 new ones gave 3 points more, and twice as many gave 5. With 500 old ones the model stayed below the rule of thumb, and with 1,000 hardly above it. Only after that choice did I practise same start there, once. So the small lab decides now, together with round 1. The big library still counts as one of the nine settings.
 - **The simulated world was changed before it could answer anything.** At first the objects were only a few dots wide in the picture. Then a round finger pushed them so wildly that little could be learned. The load inside was visible at first in about 3% of the pictures, as a dot that stuck out. It is never drawn now, and the eyes were trained again.
 - **The form of the idea was picked on practice recordings:** 2, 4 or 8 pushes per start, and a paired loss of weight 0, 0.5 or 0.8. Two pushes were best. 0.5 and 0.8 did equally well, and I took 0.5.
 - **The rival got as much care.** 4 settings of its training were tried, and the best one was given to the idea unchanged. Then 8 other forms of new start were tried ([rival_tries.py](code/rival_tries.py) and the checkers' own): pairs made of two random starts or of two starts that look alike, a loss with other weights, a weaker and a stronger version of the extra training, longer or slower training, bigger batches. None was clearly better at choosing than the plain one, so the plain one stays. One was very slightly better in differences (0.6%).
 - **The pass marks were moved, and moved back.** I first wrote down 2 points and 5%. After practice showed 4 to 5% less error in differences, I lowered that mark to 2.5% and made the second try a mark of its own. The AI checkers called this fitting the marks to the result. They were right, so the first numbers count again.
-- **The test was made larger before the start:** more test starts in every round, and more training runs in the small lab. The pass marks stayed.
-- **The verdict rule was changed twice.** The first one came out "mixed" in 99.7% of made-up tests, whatever was true. The second one could say "fails" when nothing was settled.
+- **The test was made larger after the last practice**, because it had ended with "too close to say": more test starts in every round, and more training runs in the small lab. The pass marks stayed.
+- **"A little better" at choosing was added after the last practice too.** Before, a clear gain of 1 point would have been called "not better", and the verdict could have been "fails". That makes "fails" harder and "holds" no easier.
+- **The verdict rule was changed three times.** The first one came out "mixed" in 99.7% of made-up tests. The second one could say "fails" when nothing was settled. The third one could say "fails" when the small lab had no room for a gain.
 - **The rule of thumb was missing at first, and then too weak.** The first version forgot that a bar pushed on its long side is touched later.
 - **The real-robot step was replaced.** The first one asked what closing the gripper does, and counted for the verdict. It mostly measured a subtraction. The setting "only one kind of object" was dropped too.
 - **The two pushes of a pair are spread evenly** over the range of pushes, so they differ more than two random ones. That is part of the idea. The new-start pushes come from the same range.
-- **AI checkers looked for loopholes twice.** The first time three checkers reported 32 points and a fourth tried to refute them. The second time, on the new plan, three reported 30 points, and a fourth kept 22 after merging doubles. All that was confirmed is fixed or written down here.
+- **AI checkers looked for loopholes three times.** First three checkers reported 32 points and a fourth tried to refute them. Then, on the new plan, three reported 30 points, and a fourth kept 22 after merging doubles. Then two took a last look and found 14 more. One of them would have stopped the test in six of the nine settings. All that was confirmed is fixed or written down here.
 
-**What the test can see** (worked out from the scatter in practice, [chances.py](code/chances.py)): against new start, round 1 sees a true gain of 3 points at choosing nearly always, and one of 2 points about half the time. A gain of 0 is called "not better" at least 8 times in 10. For "better" same start must also beat the rule of thumb. That makes it harder: with a true gain of 3 points about 9 times in 10. The small lab sees about as much as round 1, and there the rule of thumb is no hurdle.
+**What the test can see** (worked out from the scatter in practice, [chances.py](code/chances.py)): against new start, round 1 sees a true gain of 3 points at choosing nearly always, and one of 2 points about half the time. A gain of 0 is called "not better" at least 8 times in 10. For "better" same start must also beat the rule of thumb. That makes it harder: with a true gain of 3 points about 9 times in 10. The small lab sees about as much as round 1, and there the rule of thumb is no hurdle. The settings that start from nothing have fewer runs and test starts and see less: a true gain of 3 points is called "better" about 65% of the time.
 
 ## Limits known before the start
 
 - It is one simulated scene with short pushes and a small world model. A big model that has seen millions of videos may learn differently.
-- The eye was trained with labels (where the object is, how it is turned), which a real lab would have to measure.
+- The eye and the forecaster were trained with labels. The simulator told them where the object is at every moment. A real lab would have to measure that in every recording.
 - Every new start here is also a new object. A real lab has only a few objects, so new starts may be worth less there.
 - Every recording costs the same here. I assume that putting an object back costs as much as putting down a new one. I have no numbers for it. Going on without a reset is cheaper, and the test doesn't count that.
-- The three eyes learned from the same 8,000 recordings. Only their random numbers differ. The intervals cover new recordings and new test starts, not new eyes.
+- The three eyes learned from the same 8,000 recordings. Only their random numbers differ. In the small lab each eye gets another 2,000 old recordings for its forecaster. The intervals cover new recordings and new test starts, not new eyes.
 - No liquid and no cloth. The first draft wanted spills. A can that tips over is the closest thing here, and it is rare.
 - The paired loss trains exactly what the difference score measures. New start has no true pairs. With made-up pairs this training gave nothing.
 - Whether anybody would buy such recordings needs people to ask. It isn't tested.

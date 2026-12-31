@@ -1,6 +1,6 @@
 # Practice
 
-Made before the plan was frozen, on recordings that are not in the test. The marks, the training and the form of the idea were chosen here.
+Made before the plan was frozen, on recordings that are not in the test. The training, the form of the idea and the size of the small lab were chosen here. The pass marks are the ones first written down.
 
 | File | What |
 |---|---|
@@ -12,3 +12,6 @@ Made before the plan was frozen, on recordings that are not in the test. The mar
 | `roundPnewtool.json`, `roundPsmalllab.json` | big library with new tool, and small lab |
 | `library_size.txt` | how large the old library may be, so that new recordings matter. Only new start |
 | `final_code.txt` | log of the last practice: other forms of new start, and rehearsals of the real-robot step. Its first two result lines still use the weak rule of thumb |
+| `four_times.txt` | new start with four times as many recordings in the small lab |
+
+The number for nothing hidden (4.4% less error, 3 training runs) comes from an AI checker's own run and has no file here.

@@ -22,7 +22,7 @@ def main():
 
 def ways(q, name, head, sub):
     """All ways of a round, share of pairs of pushes in the right order."""
-    R = read(f"round{q}"); N = {"same start": ("Same start", BLUE), "new start": ("New start", ORANGE), "usual pushes": ("Usual pushes", ORANGE), "new start, other training": ("New start, other training", ORANGE), "same object, not put back": ("Same object, not put back", ORANGE), "simulated same start": ("Simulated same start", ORANGE), "rule of thumb, no recordings": ("Rule of thumb, no recordings", ORANGE), "new start, half as many": ("New start, half as many", AQUA), "new start, twice as many": ("New start, twice as many", AQUA), "engineer: 3,840 simulated first, then new start": ("New start + 3,840 simulated", AQUA), "only more training on the old recordings": ("Trained model, trained longer", AQUA), "doing nothing: the released model": ("Trained model, no new recordings", AQUA), "hand-made simulator, no world model": ("Hand-made simulator, no model", AQUA)}
+    R = read(f"round{q}"); N = {"same start": ("Same start", BLUE), "new start": ("New start", ORANGE), "usual pushes": ("Usual pushes", ORANGE), "new start, other training": ("New start, other training", ORANGE), "same object, not put back": ("Same object, not put back", ORANGE), "simulated same start": ("Simulated same start", ORANGE), "rule of thumb, no recordings": ("Rule of thumb, no recordings", ORANGE), "new start, half as many": ("New start, half as many", AQUA), "new start, twice as many": ("New start, twice as many", AQUA), "new start, four times as many": ("New start, four times as many", AQUA), "engineer: 3,840 simulated first, then new start": ("New start + 3,840 simulated", AQUA), "only more training on the old recordings": ("Trained model, trained longer", AQUA), "doing nothing: the released model": ("Trained model, no new recordings", AQUA), "hand-made simulator, no world model": ("Hand-made simulator, no model", AQUA)}
     G = [[(n, R["arms"][a]["order"], c) for a, (n, c) in N.items() if a in R["arms"] and c == col] for col in (BLUE, ORANGE, AQUA)]; rows, y = [], []
     for i, g in enumerate(G):
         for r in sorted(g, key=lambda r: r[1][0]): y.append(len(rows) + .4 * i); rows.append(r)
@@ -32,8 +32,8 @@ def ways(q, name, head, sub):
 
 
 if read("round1"): main(); ways("1", "round1_ways", "Which push works better? Round 1, 960 recordings, from nothing", "In simulation. Blue: the idea. Orange: other ways it is compared with. Green: reported beside it,\nwith more or other recordings, or none. Line: 95% interval.")
-for q, name, lib in (("smalllab", "small_lab_ways", "1,000"), ("newtool", "big_library_ways", "8,000")):
-    if read(f"round{q}"): ways(q, name, f"Which push works better? A new tool, and {lib} old recordings", "In simulation, 960 new recordings on top of the old ones. Blue: the idea. Orange: other ways.\nGreen: no new recordings, or twice as many. Line: 95% interval.")
+for q, name, lib in (("smalllab", "small_lab_ways", "2,000"), ("newtool", "big_library_ways", "8,000")):
+    if read(f"round{q}"): ways(q, name, f"Which push works better? A new tool, and {lib} old recordings", "In simulation, 960 new recordings on top of the old ones. Blue: the idea. Orange: other ways.\nGreen: no new recordings, or more of them. Line: 95% interval.")
 
 
 def scene():
