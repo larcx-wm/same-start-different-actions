@@ -18,3 +18,4 @@ datasets/
 *.hdf5
 *.npz
 *.mp4
+!results/*.npz

@@ -1,6 +1,6 @@
 """A table, an object, one push per recording. What nobody can see (how slippery and heavy the object is, where its weight sits, small shifts of the camera) belongs to the scene. It stays the same when the scene is reset to the same start."""
 import numpy as np, mujoco, functools
-KINDS = ["box", "disc", "bar", "tee", "can", "cup"]; PAD = .018; DT, CTRL, HALF, RP, GOAL, T = .004, .2, .16, .006, .020, 8
+KINDS = ["box", "disc", "bar", "tee", "can", "cup"]; OLD, NEW = .018, .008; DT, CTRL, HALF, RP, GOAL, T = .004, .2, .16, .006, .020, 8
 f = lambda v: " ".join("%.6g" % x for x in np.atleast_1d(v))
 def new_object(r, kinds=range(6)):
     k = int(r.choice(list(kinds))); w = r.uniform
@@ -25,17 +25,18 @@ def new_place(r):
     while True:
         a, b = r.uniform(-.075, .075, 2), r.uniform(-.11, .11, 2)
         if .04 < np.linalg.norm(a - b) < .11: return dict(at=a, goal=b)
-def new_start(r, hid=1., kinds=range(6)): o = new_object(r, kinds); return dict(obj=o, hid=new_hidden(r, hid), scene=new_scene(r), yaw=float(r.uniform(-np.pi, np.pi)), **new_place(r))
+def new_start(r, hid=1., kinds=range(6), tool=OLD): o = new_object(r, kinds); return dict(tool=tool, obj=o, hid=new_hidden(r, hid), scene=new_scene(r), yaw=float(r.uniform(-np.pi, np.pi)), **new_place(r))
 def push(s, q, wide):
     """A push from four numbers q (standard normal), meant to bring the object to the goal. wide: how much it differs from the robot's usual push. angle, side (where it touches), speed (metres per step), how far."""
     d = s["goal"] - s["at"]; L = np.linalg.norm(d); return np.array([np.arctan2(d[1], d[0]) + wide * .12 * q[0], wide * .22 * q[1] * reach(s["obj"]), np.clip(.040 + wide * .009 * q[2], .026, .06), L * np.exp(wide * .15 * q[3])])
 def xml(s):
-    o, h, c = s["obj"], s["hid"], s["scene"]; g, z = parts(o); rgb = f([*o["rgb"], 1]); fr = f'friction="{h["mu"]:.5g} .003 .0002" condim="4"'; w = o["size"][:2] if o["kind"] in (0, 2, 3) else o["size"][:1]; lx, ly = h["load"] * w; vol = sum(8 * np.prod(q) if t == "box" else 2 * np.pi * q[0] ** 2 * q[1] for t, q, _ in g); d = 250 * h["dens"]; l = c["light"]
-    body = f'<body name="obj" pos="0 0 {z + .0003}"><freejoint/>' + "".join(f'<geom type="{t}" size="{f(q)}" pos="{f(p)}" density="{d:.6g}" rgba="{rgb}" {fr}/>' for t, q, p in g) + f'<geom type="sphere" size=".004" pos="{lx:.6g} {ly:.6g} {h["high"] * z * .8:.6g}" mass="{d * vol:.6g}" contype="0" conaffinity="0" rgba="{rgb}"/></body>'      # the last one is the load inside, which no camera sees
+    """tool: half the width of the paddle."""
+    o, h, c = s["obj"], s["hid"], s["scene"]; g, z = parts(o); rgb = f([*o["rgb"], 1]); fr = f'friction="{h["mu"]:.5g} .003 .0002" condim="4"'; lx, ly = h["load"] * (o["size"][:2] if o["kind"] in (0, 2, 3) else o["size"][:1] * .7); vol = sum(8 * np.prod(q) if t == "box" else 2 * np.pi * q[0] ** 2 * q[1] for t, q, _ in g); d = 250 * h["dens"]; l = c["light"]
+    body = f'<body name="obj" pos="0 0 {z + .0003}"><freejoint/>' + "".join(f'<geom type="{t}" size="{f(q)}" pos="{f(p)}" density="{d:.6g}" rgba="{rgb}" {fr}/>' for t, q, p in g) + f'<geom type="sphere" size=".004" pos="{lx:.6g} {ly:.6g} {h["high"] * z * .8:.6g}" mass="{d * vol:.6g}" contype="0" conaffinity="0" rgba="0 0 0 0"/></body>'      # the last one is the load inside. It is never drawn
     return f'''<mujoco><compiler angle="radian"/><option timestep="{DT}" integrator="Euler" cone="pyramidal" iterations="30" ls_iterations="20"/><visual><global offwidth="64" offheight="64"/><headlight ambient="{l:.3g} {l:.3g} {l:.3g}" diffuse=".5 .5 .5" specular="0 0 0"/><quality shadowsize="0"/></visual>
 <worldbody><light pos=".2 .1 1" dir="-.2 -.1 -1" diffuse=".3 .3 .3" castshadow="false"/><camera name="top" pos="{c["cam"][0]:.5g} {-.075 + c["cam"][1]:.5g} .49" xyaxes="1 0 0 0 .988 .152" fovy="42"/>
 <geom name="table" type="box" size="{HALF} {HALF} .02" pos="0 0 -.02" rgba="{f(c["table"])} 1" friction=".1 .003 .0002"/><geom type="plane" size="2 2 .1" pos="0 0 -.4" rgba=".12 .12 .14 1"/>
-<body name="hand" pos="0 0 0" gravcomp="1"><joint name="x" type="slide" axis="1 0 0" damping="8"/><joint name="y" type="slide" axis="0 1 0" damping="8"/><body name="pad"><geom type="box" pos="0 0 .034" size=".006 {PAD} .026" mass=".4" rgba=".85 .1 .1 1" friction="{h.get("pad", .3)} .003 .0002" condim="4"/></body></body>{body}</worldbody>
+<body name="hand" pos="0 0 0" gravcomp="1"><joint name="x" type="slide" axis="1 0 0" damping="8"/><joint name="y" type="slide" axis="0 1 0" damping="8"/><body name="pad"><geom type="box" pos="0 0 .034" size=".006 {s.get("tool", OLD)} .026" mass=".4" rgba=".85 .1 .1 1" friction="{h.get("pad", .3)} .003 .0002" condim="4"/></body></body>{body}</worldbody>
 <actuator><position joint="x" kp="400" dampratio="1" forcerange="-6 6"/><position joint="y" kp="400" dampratio="1" forcerange="-6 6"/></actuator></mujoco>'''
 @functools.lru_cache(32)
 def _model(key): return mujoco.MjModel.from_xml_string(key)

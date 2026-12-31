@@ -6,7 +6,7 @@ def per_start(q, t):
     """q: predicted ends (starts, pushes, 2 or 3). For each start: squared error of the ends and of the difference between two pushes (mm2), how many pairs of pushes with clearly different odds are in the right order, and does the push that looks best work. second: the same order after seeing one real push from that start, which corrects the prediction for the others."""
     c = q[..., :2] - t["end"]; K = q.shape[1]; r = dict(end=1e6 * (c ** 2).sum(-1).mean(1))
     if K == 1: return r
-    D = t["ok"][:, :, None] - t["ok"][:, None]; on = D >= .3; m = looks(q, t["goal"]); better = lambda m: (m[:, None] > m[:, :, None]) + .5 * (m[:, None] == m[:, :, None]); r |= dict(diff=1e6 * 2 * ((c - c.mean(1, keepdims=True)) ** 2).sum(-1).sum(1) / (K - 1), right=(better(m) * on).sum((1, 2)), pairs=on.sum((1, 2)).astype(float), best=np.take_along_axis(t["ok"], m.argmin(1)[:, None], 1)[:, 0]); a = b = 0
+    D = t["ok"][:, :, None] - t["ok"][:, None]; on = D >= .3 - 1e-9; m = looks(q, t["goal"]); better = lambda m: (m[:, None] > m[:, :, None]) + .5 * (m[:, None] == m[:, :, None]); r |= dict(diff=1e6 * 2 * ((c - c.mean(1, keepdims=True)) ** 2).sum(-1).sum(1) / (K - 1), right=(better(m) * on).sum((1, 2)), pairs=on.sum((1, 2)).astype(float), best=np.take_along_axis(t["ok"], m.argmin(1)[:, None], 1)[:, 0]); a = b = 0
     for k in range(K): o = np.arange(K) != k; p = q.copy(); p[..., :2] += (t["one"][:, k] - q[:, k, :2])[:, None]; w = on[:, o][:, :, o]; a = a + (better(looks(p[:, o], t["goal"][:, o])) * w).sum((1, 2)); b = b + w.sum((1, 2))
     return r | dict(right2=a, pairs2=b.astype(float))
 class Boot:
