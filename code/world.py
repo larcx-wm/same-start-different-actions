@@ -1,5 +1,5 @@
 """world.py eye <seed>         trains a released eye on the 8,000 old recordings: a small JEPA. An encoder turns each picture into 96 numbers. It learns by predicting its own later codes from the code now and the hand's moves, and by reading off what the recordings also tell.
-world.py forecaster <seed>  trains the released forecaster on the same recordings, on top of the fixed eye. It rolls a whole push forward from the first code, with a read-out (code -> where the object is, its height, does it stand).
+world.py forecaster <seed> [n]  trains the released forecaster on the same recordings (or on n of them: a small library), on top of the fixed eye. It rolls a whole push forward from the first code, with a read-out (code -> where the object is, its height, does it stand).
 The forecasters of the test are trained by train(), on new recordings, from nothing or going on from the released one."""
 import os, sys, time, copy, numpy as np, torch, torch.nn as nn, torch.nn.functional as F
 RUN = os.environ["RUN"]; DZ, H, A_, P_ = 96, 256, .03, .09; torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", 1)))
@@ -59,7 +59,8 @@ class Set:
         s.z, s.p, s.a, s.y = torch.tensor(Z[i]).float(), torch.tensor(P[i][..., 5:7] / P_).float(), torch.tensor(c("act")[i] / A_).float(), torch.tensor(target(P[i])); s.groups = [np.flatnonzero(s.g == k) for k in np.unique(s.g)]
     def batch(s, i): return s.z[i], s.p[i], s.a[i], s.y[i]
 def scale(seed): Z = np.load(f"{RUN}/z_released_s{seed}.npy"); return Z.mean((0, 1)).round(4), (Z.std((0, 1)) + 1e-3).round(4)
-def released(seed): q = torch.load(f"{RUN}/forecaster_s{seed}.pt"); f, r = Roll(), reader(); f.load_state_dict(q["f"]); r.load_state_dict(q["r"]); return f, r
+def library(seed, n): return np.arange((seed - 1) * n, seed * n) if n < 8000 else None                      # which old recordings a lab with a small library has. Another piece for each eye
+def released(seed, n=8000): q = torch.load(f"{RUN}/forecaster{'' if n == 8000 else n}_s{seed}.pt"); f, r = Roll(), reader(); f.load_state_dict(q["f"]); r.load_state_dict(q["r"]); return f, r
 def train(seed, rep, S, old=None, start=None, pair=0., guess=0., steps=800, lr=1e-3, B=64, wd=.2):
     """Trains a forecaster on the recordings S, on top of the fixed eye. start: the forecaster to go on from (none: from nothing). old: older recordings, which then fill half of every batch, so that nothing is forgotten. pair: weight of the paired loss, which compares the errors of pushes from the same start (or with the same object). guess: weight of a loss that makes the predicted change of the picture tell which move was made."""
     torch.manual_seed(1000 * seed + rep); g = np.random.default_rng([seed, rep]); f, r, G = Roll(), reader(), nn.Sequential(nn.Linear(DZ, 128), nn.SiLU(), nn.Linear(128, 2)); start and (f.load_state_dict(start[0].state_dict()), r.load_state_dict(start[1].state_dict())); ps = [*f.parameters(), *r.parameters(), *G.parameters()]; o, sch = adam(ps, lr, steps); o.param_groups[0]["weight_decay"] = wd; K = max(len(x) for x in S.groups) if S else 1; new = 0 if S is None else B // 2 if old else B
@@ -80,4 +81,4 @@ def predict(f, r, seed, name, scale):
 if __name__ == "__main__":
     what, s = sys.argv[1], int(sys.argv[2])
     if what == "eye": eye(s, "released", 6000); e = Eye(); e.load_state_dict(torch.load(f"{RUN}/eye_s{s}.pt")); e.eval(); I = np.load(f"{RUN}/released_img.npy", mmap_mode="r"); np.save(f"{RUN}/z_released_s{s}.npy", codes(e, I.reshape(-1, 64, 64, 3)).numpy().reshape(*I.shape[:2], -1).astype(np.float32))
-    if what == "forecaster": f, r = train(s, 0, Set(["released"], s, scale(s)), steps=3000, lr=2e-3); torch.save(dict(f=f.state_dict(), r=r.state_dict()), f"{RUN}/forecaster_s{s}.pt")
+    if what == "forecaster": n = int(sys.argv[3]) if len(sys.argv) > 3 else 8000; f, r = train(s, 0, Set(["released"], s, scale(s), library(s, n)), steps=3000 if n == 8000 else 1200, lr=2e-3); torch.save(dict(f=f.state_dict(), r=r.state_dict()), f"{RUN}/forecaster{'' if n == 8000 else n}_s{s}.pt")

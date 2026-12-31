@@ -1,0 +1,51 @@
+RP1_test ["test", 400, 8, 3800, 1.0, 0.0, [0, 1, 2, 3, 4, 5], 0.018, "605df88065a2"] works in 0.448
+RP1_usualtest ["test", 600, 1, 3801, 1.0, 0.0, [0, 1, 2, 3, 4, 5], 0.018, "605df88065a2"] works in 0.623
+RP1_new ["vary", 11520, 1, 3802, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.018, "605df88065a2"] works in 0.47
+RP1_same2 ["same", 2880, 2, 3803, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.018, "605df88065a2"] works in 0.459
+RP1_usual ["usual", 5760, 1, 3804, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.018, "605df88065a2"] works in 0.579
+RP1_play4 ["play", 1440, 4, 3805, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.018, "605df88065a2"] works in 0.497
+RP1_sim2 ["sim", 2880, 2, 3806, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.018, "605df88065a2"] works in 0.485
+RP1_simnew ["sim", 7680, 1, 3807, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.018, "605df88065a2"] works in 0.48
+RP1_same4 ["same", 1440, 4, 3810, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.018, "605df88065a2"] works in 0.469
+RP1_same8 ["same", 720, 8, 3814, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.018, "605df88065a2"] works in 0.464
+20 of 87, 230 s so far
+40 of 87, 507 s so far
+60 of 87, 753 s so far
+80 of 87, 986 s so far
+87 of 87, 1082 s so far
+saved P1 {"choosing": "not better", "differences": "a little better", "elsewhere": "not shown", "choosing, against the other ways": {"usual pushes": "too close to say", "same object, not put back": "not better", "doing nothing: the released model": "not better", "new start, other training": "not better", "simulated same start": "not better", "engineer: 3,840 simulated first, then new start": "not better", "hand-made simulator, no world model": "not better"}}
+RPnewtool_test ["test", 300, 8, 3900, 1.0, 0.0, [0, 1, 2, 3, 4, 5], 0.008, "605df88065a2"] works in 0.449
+RPnewtool_usualtest ["test", 300, 1, 3901, 1.0, 0.0, [0, 1, 2, 3, 4, 5], 0.008, "605df88065a2"] works in 0.551
+RPnewtool_new ["vary", 5760, 1, 3902, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.008, "605df88065a2"] works in 0.399
+RPnewtool_same2 ["same", 2880, 2, 3903, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.008, "605df88065a2"] works in 0.395
+RPnewtool_usual ["usual", 5760, 1, 3904, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.008, "605df88065a2"] works in 0.507
+RPnewtool_play4 ["play", 1440, 4, 3905, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.008, "605df88065a2"] works in 0.421
+20 of 30, 147 s so far
+30 of 30, 214 s so far
+saved Pnewtool {"choosing": "not better", "differences": "a little better", "elsewhere": "not worse", "choosing, against the other ways": {"doing nothing: the released model": "too close to say", "only more training on the old recordings": "too close to say", "usual pushes": "too close to say", "same object, not put back": "not better", "hand-made simulator, no world model": "not better"}}
+new start          order 0.762 +0.0 [+0.0, +0.0] | second 0.835 +0.0 [+0.0, +0.0] | diff 16.140 +0.0% [+0.0, +0.0]
+random pairs       order 0.764 +0.2 [-0.6, +0.9] | second 0.836 +0.1 [-0.3, +0.5] | diff 16.117 -0.1% [-0.9, +0.6]
+look-alike pairs   order 0.744 -1.8 [-2.8, -0.8] | second 0.832 -0.3 [-0.7, +0.1] | diff 16.336 +1.2% [+0.3, +2.2]
+guess .1           order 0.763 +0.1 [-0.3, +0.6] | second 0.836 +0.2 [-0.1, +0.4] | diff 16.144 +0.0% [-0.3, +0.4]
+guess 1            order 0.763 +0.1 [-0.5, +0.6] | second 0.838 +0.4 [+0.1, +0.6] | diff 16.045 -0.6% [-1.1, -0.1]
+2,000 steps        order 0.769 +0.7 [-0.1, +1.5] | second 0.838 +0.3 [-0.0, +0.7] | diff 16.117 -0.1% [-0.8, +0.5]
+batch of 128       order 0.752 -1.0 [-1.9, -0.1] | second 0.834 -0.1 [-0.5, +0.3] | diff 16.251 +0.7% [-0.2, +1.6]
+slower             order 0.756 -0.5 [-1.3, +0.3] | second 0.839 +0.4 [+0.0, +0.8] | diff 16.067 -0.5% [-1.4, +0.5]
+nut task, made-up outcomes, 0% of the rest fixed by the start (measured as 0.19): same start 0.812, new start 0.815, difference -0.3 points, scatter 0.6, interval 5.3 wide; {'agrees': 0, 'too weak to say': 9, 'disagrees': 3}
+nut task, made-up outcomes, 10% of the rest fixed by the start (measured as 0.21): same start 0.829, new start 0.829, difference +0.0 points, scatter 0.6, interval 5.2 wide; {'agrees': 0, 'too weak to say': 9, 'disagrees': 3}
+nut task, made-up outcomes, 25% of the rest fixed by the start (measured as 0.25): same start 0.837, new start 0.841, difference -0.3 points, scatter 0.2, interval 5.1 wide; {'agrees': 0, 'too weak to say': 12, 'disagrees': 0}
+nut task, made-up outcomes, 50% of the rest fixed by the start (measured as 0.30): same start 0.869, new start 0.870, difference -0.1 points, scatter 0.5, interval 5.2 wide; {'agrees': 0, 'too weak to say': 12, 'disagrees': 0}
+all practice done
+20 of 33, 153 s so far
+33 of 33, 249 s so far
+saved Pnewtool {"choosing": "not better", "differences": "a little better", "elsewhere": "at most 5% worse", "choosing, against the other ways": {"doing nothing: the released model": "too close to say", "only more training on the old recordings": "too close to say", "usual pushes": "too close to say", "same object, not put back": "not better", "hand-made simulator, no world model": "worse"}, "gain in differences": [-0.021002731319670676, -0.03979167013874982, -0.0013968473663079994], "twice as many against new start": {"order": [0.005119643850862388, -0.006788162478729318, 0.01661769469962977], "second": [0.005323687627527329, -0.002290033069511196, 0.01209204216871086], "diff": [-0.013283753036264168, -0.025551452376346005, 0.0009537526772564392]}}
+RPsmalllab_test ["test", 300, 8, 4000, 1.0, 0.0, [0, 1, 2, 3, 4, 5], 0.008, "605df88065a2"] works in 0.42
+RPsmalllab_usualtest ["test", 300, 1, 4001, 1.0, 0.0, [0, 1, 2, 3, 4, 5], 0.008, "605df88065a2"] works in 0.576
+RPsmalllab_new ["vary", 5760, 1, 4002, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.008, "605df88065a2"] works in 0.391
+RPsmalllab_same2 ["same", 2880, 2, 4003, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.008, "605df88065a2"] works in 0.391
+RPsmalllab_usual ["usual", 5760, 1, 4004, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.008, "605df88065a2"] works in 0.501
+RPsmalllab_play4 ["play", 1440, 4, 4005, 1.0, 0.005, [0, 1, 2, 3, 4, 5], 0.008, "605df88065a2"] works in 0.405
+20 of 33, 156 s so far
+33 of 33, 251 s so far
+saved Psmalllab {"choosing": "too close to say", "differences": "not better", "elsewhere": "not shown", "choosing, against the other ways": {"doing nothing: the released model": "better", "only more training on the old recordings": "better", "usual pushes": "too close to say", "same object, not put back": "too close to say", "hand-made simulator, no world model": "worse"}, "gain in differences": [-0.01232994071752802, -0.037167325526011326, 0.013986374473561616], "twice as many against new start": {"order": [0.008831693161746257, -0.004601772421436694, 0.02284520717034693], "second": [0.008495247707965392, 0.0006704765941480204, 0.01604098783827322], "diff": [-0.0247660949747337, -0.039107829100808414, -0.010909282193282317]}}
+all practice done

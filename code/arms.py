@@ -5,7 +5,7 @@ FRESH, ON = dict(steps=1200, lr=2e-3), dict(steps=800, lr=1e-3)                 
 def piece(N, at): return np.arange(at * N, (at + 1) * N)
 def job(j):
     torch.set_num_threads(1); e, d = j["eye"], j["draw"]; sc = KEEP.get(("scale", e)) or KEEP.setdefault(("scale", e), scale(e)); t = time.time(); base = j.get("base"); old = start = None
-    if base: old = KEEP.get(("old", e)) or KEEP.setdefault(("old", e), Set(["released"], e, sc)); start = released(e)     # half of every batch are the old recordings
+    if base: old = KEEP.get(("old", e, base)) or KEEP.setdefault(("old", e, base), Set(["released"], e, sc, library(e, base))); start = released(e, base)     # base: how many old recordings the lab has. They fill half of every batch
     how = dict(ON if base else FRESH, **({} if base or j["N"] < 2000 else dict(steps=2000)), **j["how"])
     if "first" in j: q = j["first"]; start = train(e, d, Set([q["set"]], e, sc, piece(q["N"], q["at"])), **dict(FRESH, steps=2000)); how.update(ON)
     if j["set"] is None and not base: raise ValueError("nothing to learn from")
@@ -22,4 +22,4 @@ def run(J, out):
         for i, (k, q, s) in enumerate(p.imap_unordered(job, J, chunksize=1)):
             for n, v in q.items(): X[f"{n}|{k}"] = v
             if i % 20 == 19 or i == len(J) - 1: print(f"{i + 1} of {len(J)}, {time.time() - t:.0f} s so far", flush=True)
-    np.savez_compressed(out, **X)
+    np.savez_compressed(out, **{k: X[k] for k in sorted(X)})        # always the same order, so that the same numbers give the same checksum
