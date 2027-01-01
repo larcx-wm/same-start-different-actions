@@ -1,0 +1,131 @@
+{
+ "verdict": "mixed",
+ "round_1": {
+  "choosing": "not better",
+  "differences": "a little better",
+  "elsewhere": "worse",
+  "choosing, against the other ways": {
+   "usual pushes": "better",
+   "same object, not put back": "not better",
+   "doing nothing: the released model": "worse",
+   "new start, other training": "not better",
+   "simulated same start": "not better",
+   "engineer: 3,840 simulated first, then new start": "worse",
+   "hand-made simulator, no world model": "worse"
+  },
+  "gain in differences": [
+   -0.03860468035682274,
+   -0.05076658493765912,
+   -0.026372697473474798
+  ],
+  "twice as many against new start": {
+   "order": [
+    0.06256751890529344,
+    0.05210341673612227,
+    0.07286861656423475
+   ],
+   "second": [
+    0.033442697288574186,
+    0.02783171432059332,
+    0.03934874031984924
+   ],
+   "diff": [
+    -0.10513256692650319,
+    -0.11981369148391059,
+    -0.09104313940169682
+   ]
+  }
+ },
+ "small_lab": {
+  "choosing": "a little better",
+  "differences": "a little better",
+  "elsewhere": "at most 5% worse",
+  "choosing, against the other ways": {
+   "doing nothing: the released model": "better",
+   "only more training on the old recordings": "better",
+   "usual pushes": "better",
+   "same object, not put back": "not better",
+   "hand-made simulator, no world model": "worse"
+  },
+  "gain in differences": [
+   -0.017351454189722948,
+   -0.02473284938424277,
+   -0.00964748198727642
+  ],
+  "twice as many against new start": {
+   "order": [
+    0.01245618705355167,
+    0.006872681895134247,
+    0.01788213301281357
+   ],
+   "second": [
+    0.007187541594569358,
+    0.003916624769860225,
+    0.010474186068696312
+   ],
+   "diff": [
+    -0.024409047846882248,
+    -0.0314516066101056,
+    -0.01753669382924358
+   ]
+  },
+  "four times as many against new start": {
+   "order": [
+    0.03389680110031501,
+    0.024745391882798576,
+    0.04250132287134733
+   ],
+   "second": [
+    0.02507505508969643,
+    0.01871050532137856,
+    0.03132751984397251
+   ],
+   "diff": [
+    -0.09466781364678334,
+    -0.10714519549192052,
+    -0.08277226306251198
+   ]
+  }
+ },
+ "because_of_what_is_hidden": {
+  "more_gain": [
+   0.01155308256734,
+   -0.012459461928839784,
+   0.03556562706351979
+  ],
+  "answer": "too close to say"
+ },
+ "choosing": {
+  "smalllab": "a little better",
+  "newtool": "not better",
+  "oldtool": "not better",
+  "none": "not better",
+  "much": "not better",
+  "exact": "not better",
+  "sloppy": "not better",
+  "few": "not better",
+  "many": "worse"
+ },
+ "differences": {
+  "smalllab": "a little better",
+  "newtool": "a little better",
+  "oldtool": "a little better",
+  "none": "a little better",
+  "much": "a little better",
+  "exact": "a little better",
+  "sloppy": "a little better",
+  "few": "better than new start, but not than a way without new recordings",
+  "many": "not better"
+ },
+ "elsewhere": {
+  "smalllab": "at most 5% worse",
+  "newtool": "at most 5% worse",
+  "oldtool": "at most 5% worse",
+  "none": "worse",
+  "much": "worse",
+  "exact": "at most 5% worse",
+  "sloppy": "at most 5% worse",
+  "few": "worse",
+  "many": "worse"
+ }
+}
