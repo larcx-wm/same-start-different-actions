@@ -197,4 +197,21 @@ The parts that a reader should know before believing any result:
 
 ## Changes after this was frozen
 
-None yet. Each one is logged with the time and the reason. A run that dies before it saves a result is repeated with the same code and the same recordings, and logged.
+Each one is logged with the time and the reason. A run that dies before it saves a result is repeated with the same code and the same recordings, and logged. None died.
+
+**No pass mark, rule, test or planned code changed.** Every round was made and opened once, between 23:13 on 31 December 2026 and 03:47 on 1 January 2027 (UTC).
+
+**Added after all results were seen, 1 January 2027.** None of it decides anything.
+- **03:50, [afterwards.py](code/afterwards.py):** more training runs in the small lab. The same pairs with ordinary training, and both ways trained twice as long. Reason: to see where the small gain at choosing comes from, and because "four times as many" had got more training steps than the others.
+- **03:56, by a checker:** same start with two random pushes instead of two spread ones, in round 1 and the small lab. Reason: to see what part of the gain comes from the spread.
+- **04:40, by a checker:** the whole small lab again, with new recordings, new test starts and new training runs. Reason: the verdict hangs on one small gain there.
+- **07:00, [charts.py](code/charts.py):** a panel for the usual pushes, and a row for the repeat.
+
+**What turned out to be wrong or missing in this plan.** The text above stays as it was frozen.
+- **Training steps.** In the settings with a trained forecaster, "four times as many" was trained with 1,600 steps and everything else with 800. With many recordings both ways got 2,000 steps instead of 1,200. The plan says neither.
+- **How errors are averaged.** It is the root of the mean square, which counts big misses more. The plan doesn't say so, and with the plain average distance the answer for differences would be "better" in three settings.
+- **"A little better" rules out "fails".** The plan says that this was added after the last practice. It doesn't say that practice had just shown +1.0 points in the small lab, or that the checker had asked only for a sentence.
+- **Real robots: runs that end early.** 71 runs of the test had ended before the 7 seconds were over, but their recording went on for longer, so my code kept them.
+- **Real robots: two sessions.** 52 of the 276 marker pairs compare runs from two sessions. The makers of the data say not to do that.
+- **Real robots: "it can't see a gain of 2 points".** That was only so because the calculation was repeated too few times. With more repeats the interval is about 2 points wide, not 4 to 5.
+- **Fork-JEPA.** The plan says that its ordinary recordings "had little variety in their actions". The page that we could read doesn't say that. It says that they show one action per start.

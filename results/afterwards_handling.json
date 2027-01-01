@@ -1,0 +1,17 @@
+{
+ "1": {
+  "objects": 2880,
+  "a person helped in this share of the gaps": 0.1259259259259259,
+  "objects handled per 960 recordings": 330.66666666666663
+ },
+ "smalllab": {
+  "objects": 2880,
+  "a person helped in this share of the gaps": 0.10949074074074074,
+  "objects handled per 960 recordings": 318.8333333333333
+ },
+ "newtool": {
+  "objects": 2880,
+  "a person helped in this share of the gaps": 0.10659722222222222,
+  "objects handled per 960 recordings": 316.75
+ }
+}

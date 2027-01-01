@@ -2,17 +2,20 @@
 
 ## Update, 31 December 2026: searched again before the test
 
+*Corrected on 1 January 2027, after the independent check: Fork-JEPA, Mulligan, PAIRS, the chance level of repeated runs, and one paper that was missing.*
+
 Five AI agents searched and a sixth tried to prove them wrong. arxiv.org could not be opened from here, so papers were read as text copies on huggingface.co, as project pages or code, or only as search summaries. The last column says which.
 
 **Has anyone done it? In simulation, partly. The gap is much smaller than on 28 December.** We found nobody who compares same-start recordings with new-start recordings at the same number, with the same kind of actions and the same training. That is not proof that nobody has. Several of the closest papers could not be opened in full.
 
 | Work | What it did | What it leaves open | How it was read |
 |---|---|---|---|
-| [Fork-JEPA](https://arxiv.org/abs/2611.28350), November 2026 | Goes back to a saved simulator state, runs two actions and trains a small JEPA world model on the difference. 1,024 such pairs raised planning success from 35% to 48%. 60% more ordinary recordings gave 38% | The ordinary recordings had little variety in their actions, so "same start" is mixed up with "more varied actions". The numbers were very unequal. Trained the ordinary way, the same pairs gave 42% | Project page |
+| [Fork-JEPA](https://arxiv.org/abs/2611.28350), November 2026 | Goes back to a saved simulator state, runs two actions and trains a small JEPA world model on the difference. 1,024 such pairs raised planning success from 35% to 48%. 60% more ordinary recordings gave 38% | The ordinary recordings show only one action per start, and the page doesn't say how varied they were. So "same start" may be mixed up with "more varied actions". The numbers were very unequal. Trained the ordinary way, the same pairs gave 42%. All this is one made-up world with hidden zones. There another training step without any new recordings gave 61% on its own, and both together 68%. In its pushing world that step alone made things worse (92% to 82%), and both together gained only 2 points (92% to 94%) | Project page |
 | [Do-JEPA](https://arxiv.org/abs/2609.37378), September 2026 | The same core idea | Its control uses the same recordings, so it tests the training, not how to record | Search summary |
 | [CureWM](https://huggingface.co/papers/2610.09134.md), October 2026 | The only equal count we found: 140 failures from altered replays against 140 ordinary failures, in simulation. Score gap 0.124 against 0.014 | Both sides also shared 580 same-start successes, and the test was made of altered replays | Full copy |
-| [Mulligan](https://huggingface.co/papers/2610.05882.md), October 2026 | On a real robot, people showed the task again from the start where the robot had failed. At equal numbers of runs this gave 38% against 14% after round one, and 47% against 48% after round two | It trains a robot program, not a world model | Full copy |
-| [PAIRS](https://huggingface.co/papers/2612.06903.md), December 2026 | Rankings from the same start gave 55.8% success, rankings from other starts 54.2%. Training the model on such runs with a paired loss gave nothing (42.4% against 42.6%) | It adapts a frozen model | Full copy |
+| [Mulligan](https://huggingface.co/papers/2610.05882.md), October 2026 | On a real robot, people showed the task again from the start where the robot had failed. At equal numbers of runs this gave 38% against 14% on the marker task after round one, and 47% against 48% after round two. On the nut task it was 34% against 28%, then 54% against 40%, and about equal after that | It trains a robot program, not a world model | Full copy |
+| [PAIRS](https://huggingface.co/papers/2612.06903.md), December 2026 | Rankings from the same start gave 55.8% success, rankings from other starts 54.2%. Both used the same recordings, only the rankings were paired differently. Training the model on such runs with a paired loss gave nothing (42.4% against 42.6%) | It adapts a frozen model | Full copy |
+| [Counterfactual World Models](https://arxiv.org/abs/2611.24778), November 2026 | Proves that ordinary recordings alone can't say what another action would have done in the same moment. Its way out needs no second recording: take the error just seen and add it to the forecast for the other action. That is the same trick as our "second try" | It doesn't compare ways of recording | Full copy |
 | [LIBERO-CF64k](https://huggingface.co/datasets/OpenWAM-Stanford/LIBERO-CF64k) | 64,000 open simulated pieces with several actions per start | No group with new starts of equal size | Data card |
 
 **The strongest rivals need no reset**
@@ -22,12 +25,12 @@ Five AI agents searched and a sixth tried to prove them wrong. arxiv.org could n
 
 **What old statistics says.** Trying several treatments on the same patient helps if patients differ in ways nobody can see. Then the difference between two treatments is cleaner. But each new patient also teaches something new, so for the average result new patients are better. For a world model this means: same starts could help to tell two actions apart, above all with few recordings, and should be worse at saying where things end up.
 
-**How exact is a real reset?** In 24 real runs of TwinTrial, the object that was put back by hand stood a median of 7 to 12 mm from where it stood in another run of the same session, about 4 to 7 mm in each direction.
+**How exact is a real reset?** We measured it ourselves in 24 real runs of TwinTrial. The object that was put back by hand stood a median of 7 to 12 mm from where it stood in another run of the same session, about 4 to 7 mm in each direction.
 
-**Real recordings that fit.** The [Mulligan evaluation runs](https://huggingface.co/datasets/mulligan/real-marker-d2-r05-eval) (MIT licence, no account needed) have 2,850 real runs from 800 recorded starts, with 2 to 15 different runs from each. Real runs are noisy: the same start and the same program gave the same outcome in only 62% of 150 pairs. CureWM's real runs are not public. MIT's set with 100 repeats of each push would fit best, but its site can't be reached from here.
+**Real recordings that fit.** The [Mulligan evaluation runs](https://huggingface.co/datasets/mulligan/real-marker-d2-r05-eval) (MIT licence, no account needed) have 2,850 real runs from 800 recorded starts, with 2 to 15 different runs from each. Real runs are noisy: the same start and the same program gave the same outcome in only 62% of 150 pairs, where chance alone gives 52 to 62%. CureWM's real runs are not public. MIT's set with 100 repeats of each push would fit best, but its site can't be reached from here.
 
 **Corrections to what stands below**
-- "Repeated real trials agreed only 71% of the time" was about AI programs that choose their own moves, not about one fixed action. In the same data, runs from *different* starts agreed 70% of the time.
+- "Repeated real trials agreed only 71% of the time" was about AI programs that choose their own moves, not about one fixed action. In the same data, by our own count, runs from *different* starts agreed 70% of the time.
 - OrchardWorld-Sim's gain came with 2.2 times as many recordings.
 - WorldReforge's 43.3% is against the untouched model. Against the same recordings without its extra losses it is 3.9%.
 - WorldSync's numbers differ between versions of the paper. The copy we read has 0.0258 to 0.0170 for the paired loss, and one real task.

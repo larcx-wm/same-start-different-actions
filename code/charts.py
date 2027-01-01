@@ -10,14 +10,14 @@ SETS = [("1", "Round 1, from nothing"), ("smalllab", "Small lab, new tool"), ("n
 
 
 def main():
-    """Same start against new start, in every setting: choosing and differences."""
-    S = [(n, read(f"round{q}")["arms"]["new start"]["same start against it"]) for q, n in SETS if read(f"round{q}")]; y = [i + .35 * (i > 0) + .35 * (i > 3) for i in range(len(S))]
-    fig, A = plt.subplots(1, 2, figsize=(9.2, 1.85 + .42 * len(S)), sharey=True); h = fig.get_figheight(); fig.subplots_adjust(.235, .68 / h, .975, 1 - 1.34 / h, .10)
-    for ax, k, sign, mark, head, lab in ((A[0], "order", 100, 2, "Choosing the push that works", "Points more pairs right"), (A[1], "diff", -100, 5, "Seeing how two pushes differ", "Less error, %")):
-        ax.grid(axis="x", color=GRID, lw=1); ax.axvline(0, color=SOFT, lw=1); ax.axvline(mark, color=SOFT, lw=1.5, dashes=(4, 2.7)); ax.text(mark, min(y) - .75, " pass mark", color=SOFT, fontsize=9.5, va="center"); ax.set_title(head, loc="left", fontsize=11, color=INK, pad=6); ax.set_xlabel(lab)
-        for q, (n, o) in zip(y, S): v = sign * np.array(o[k]); ax.plot([min(v[1:]), max(v[1:])], [q, q], color=BLUE, lw=2, solid_capstyle="round"); ax.plot(v[0], q, "o", color=BLUE, ms=8, mec="white", mew=2, zorder=3)
-        ax.set_ylim(max(y) + .6, min(y) - 1.15); lo, hi = ax.get_xlim(); ax.set_xlim(min(lo, -mark), max(hi, mark * 1.6))
-    A[0].set_yticks(y, [s[0] for s in S], color=INK); title(fig, "Same start against new start, same number of recordings", "In simulation. Right of zero: same start is better. Line: 95% interval. \"Better\" needs the dot at or right of the\npass mark and the line right of zero."); save(fig, "same_against_new")
+    """Same start against new start, in every setting: choosing, differences and the robot's usual pushes. Hollow: the repeat of the small lab, made after the results were seen."""
+    S = [(n, read(f)["arms"]["new start"]["same start against it"], f) for f, n in [x for q, m in SETS for x in [(f"round{q}", m)] + [("repeat_smalllab", "Small lab, repeated afterwards")] * (q == "smalllab")] if read(f)]; y = [i + .35 * (i > 0) + .35 * (i > 4) for i in range(len(S))]
+    fig, A = plt.subplots(1, 3, figsize=(11.6, 1.95 + .42 * len(S)), sharey=True); h = fig.get_figheight(); fig.subplots_adjust(.212, .68 / h, .985, 1 - 1.5 / h, .09)
+    for ax, k, sign, mark, word, head, lab, wide in ((A[0], "order", 100, 2, "pass mark", "Choosing the push that works", "Points more pairs right", (-3.4, 3.4)), (A[1], "diff", -100, 5, "pass mark", "Telling two pushes apart", "Less error, %", (-3.6, 7.4)), (A[2], "usual end", -100, -5, "limit", "The robot's usual pushes", "Less error, %", (-21, 6))):
+        ax.grid(axis="x", color=GRID, lw=1); ax.axvline(0, color=SOFT, lw=1); ax.axvline(mark, color=SOFT, lw=1.5, dashes=(4, 2.7)); ax.text(mark, min(y) - .8, word, color=SOFT, fontsize=9.5, va="center", ha="center", bbox=dict(fc="white", ec="none", pad=1.5)); ax.set_title(head, loc="left", fontsize=11, color=INK, pad=6); ax.set_xlabel(lab)
+        for q, (n, o, f) in zip(y, S): v = sign * np.array(o[k]); again = f.startswith("repeat"); ax.plot([min(v[1:]), max(v[1:])], [q, q], color=BLUE, lw=2, solid_capstyle="round"); ax.plot(v[0], q, "o", color="white" if again else BLUE, ms=7 if again else 8, mec=BLUE if again else "white", mew=2, zorder=3)
+        ax.set_ylim(max(y) + .6, min(y) - 1.2); ax.set_xlim(*wide); ax.xaxis.set_major_formatter(lambda v, _: f"{v:g}".replace("-", "\u2212"))
+    A[0].set_yticks(y, [s[0] for s in S], color=INK); title(fig, "Same start against new start, with the same number of recordings", "In simulation. Right of zero: same start is better. Line: 95% interval. To pass, the dot had to reach the pass mark and the whole line had to be\nright of zero. Usual pushes: the whole line had to stay right of the limit."); save(fig, "same_against_new")
 
 
 def ways(q, name, head, sub):
@@ -27,13 +27,13 @@ def ways(q, name, head, sub):
     for i, g in enumerate(G):
         for r in sorted(g, key=lambda r: r[1][0]): y.append(len(rows) + .4 * i); rows.append(r)
     fig, ax = plt.subplots(figsize=(8.6, 1.75 + .38 * len(rows))); h = fig.get_figheight(); fig.subplots_adjust(.345, .62 / h, .93, 1 - 1.12 / h); ax.grid(axis="x", color=GRID, lw=1); right = max(r[1][2] for r in rows)
-    for i, (n, v, c) in zip(y, rows): ax.plot(v[1:], [i, i], color=c, lw=2, solid_capstyle="round"); ax.plot(v[0], i, "o", color=c, ms=8, mec="white", mew=2, zorder=3); ax.text(v[2] + .006, i, f"{100 * v[0]:.0f}%", va="center", fontsize=10)
+    for i, (n, v, c) in zip(y, rows): ax.plot(v[1:], [i, i], color=c, lw=2, solid_capstyle="round"); ax.plot(v[0], i, "o", color=c, ms=8, mec="white", mew=2, zorder=3); ax.text(v[2] + .005, i, f"{100 * v[0]:.0f}%", va="center", fontsize=10, bbox=dict(fc="white", ec="none", pad=1))
     ax.set_yticks(y, [r[0] for r in rows], color=INK); ax.set_ylim(max(y) + .6, -.7); ax.set_xlim(.6, max(1., right + .03)); ax.xaxis.set_major_formatter(lambda v, _: f"{100 * v:.0f}%"); ax.set_xlabel("Pairs of pushes in the right order (guessing: 50%)"); title(fig, head, sub); save(fig, name)
 
 
 if read("round1"): main(); ways("1", "round1_ways", "Which push works better? Round 1, 960 recordings, from nothing", "In simulation. Blue: the idea. Orange: other ways it is compared with. Green: reported beside it,\nwith more or other recordings, or none. Line: 95% interval.")
 for q, name, lib in (("smalllab", "small_lab_ways", "2,000"), ("newtool", "big_library_ways", "8,000")):
-    if read(f"round{q}"): ways(q, name, f"Which push works better? A new tool, and {lib} old recordings", "In simulation, 960 new recordings on top of the old ones. Blue: the idea. Orange: other ways.\nGreen: no new recordings, or more of them. Line: 95% interval.")
+    if read(f"round{q}"): ways(q, name, f"Which push works better? A new tool, and {lib} old recordings", "In simulation, 960 new recordings on top of the old ones" + (" (the eye learned from 8,000)" if q == "smalllab" else "") + ".\nBlue: the idea. Orange: other ways. Green: no new recordings, or more of them. Line: 95% interval.")
 
 
 def scene():
