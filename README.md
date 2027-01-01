@@ -4,8 +4,8 @@ A world model is an AI that imagines what a robot will do. It learns from record
 
 | | |
 |---|---|
-| Status | **Done, 1 January 2027. Verdict: mixed, and close to "fails".** Going back to the same start hardly helped, and it reached no pass mark in any of ten simulated settings. In two places, twice as many recordings of new scenes were clearly worth more. On real robot runs no difference was seen |
-| Has anyone done it? | Nearly. Others added same-start recordings in simulation and saw a gain. We found nobody who compared them with new scenes at the same number |
+| Status | **Done, 1 January 2027. Verdict: mixed, and close to "fails".** Going back to the same start hardly helped. In none of ten simulated settings did it beat new scenes by as much as the plan asked for. Not putting the object back at all did about as well at choosing the right push, with a third of the handling. On real robot runs, with a simple formula instead of a world model, no difference was seen |
+| Has anyone done it? | Nearly. Others added same-start recordings in simulation and saw a gain. We found nobody who compared them with new scenes at the same number and with the same kind of actions |
 | Score as a business idea, given on 28 December before the test | 2 out of 5: a research question, not a business |
 | How it is tested | In simulation on a cloud machine: a paddle pushes objects. Plus 1,575 real robot runs that another lab published |
 
