@@ -214,5 +214,5 @@ Each one is logged with the time and the reason. A run that dies before it saves
 - **"A little better" rules out "fails".** The plan says that this was added after the last practice. It doesn't say there that practice had just shown +1.0 points in the small lab. That number stands only in the table under "What I expect". It also doesn't say that the checker had asked only for a sentence.
 - **Real robots: runs that end early.** 71 runs of the test had ended before the 7 seconds were over, but their recording went on for longer, so my code kept them.
 - **Real robots: two sessions.** 52 of the 276 marker pairs compare runs from two sessions. The makers of the data say not to do that.
-- **Real robots: "it can't see a gain of 2 points".** That was only so because the calculation was repeated too few times. With more repeats it is about 2 points wide for both tasks together and 3 for the nut task, not 4 and 5 to 6.
+- **Real robots: "it can't see a gain of 2 points".** That was only so because the calculation was repeated too few times. With more repeats the interval is about 2 points wide for both tasks together and 3 for the nut task, not 4 and 5 to 6.
 - **Fork-JEPA.** The plan says that its ordinary recordings "had little variety in their actions". The page that we could read doesn't say that. It says that they show one action per start.
